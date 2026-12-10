@@ -10,8 +10,16 @@ import (
 	"encoding/hex"
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 )
+
+func atoiDefault(s string, def int) int {
+	if n, err := strconv.Atoi(strings.TrimSpace(s)); err == nil {
+		return n
+	}
+	return def
+}
 
 // Config is the fully-resolved runtime configuration.
 type Config struct {
@@ -34,8 +42,16 @@ type Config struct {
 	// SessionKey signs/encrypts session cookies; 32+ bytes required to serve.
 	SessionKey []byte
 
+	// PollSeconds is how often serve polls the mailbox (0 disables).
+	PollSeconds int
+
 	// DevAuth enables an insecure local login shortcut. Never enable in prod.
 	DevAuth bool
+}
+
+// GraphConfigured reports whether mailbox ingestion is fully configured.
+func (c *Config) GraphConfigured() bool {
+	return c.TenantID != "" && c.IngestAppID != "" && c.IngestCertPEM != "" && c.Mailbox != ""
 }
 
 func env(k, def string) string {
@@ -58,6 +74,7 @@ func Load() *Config {
 		PortalSecret:  env("PORTAL_CLIENT_SECRET", ""),
 		IngestAppID:   env("INGEST_APP_ID", ""),
 		IngestCertPEM: env("INGEST_CERT_PEM", ""),
+		PollSeconds:   atoiDefault(env("ABUSE_POLL_SECONDS", "60"), 60),
 		DevAuth:       strings.EqualFold(env("ABUSE_DEV_AUTH", ""), "true"),
 	}
 	if sk := env("ABUSE_SESSION_KEY", ""); sk != "" {

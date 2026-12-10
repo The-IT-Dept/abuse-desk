@@ -1,0 +1,40 @@
+:root {
+  --bg: #0f1115; --panel: #1a1d24; --line: #2a2f3a; --fg: #e6e9ef;
+  --muted: #9aa3b2; --accent: #4f8cff; --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; line-height: 1.5;
+}
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .75rem 1rem; background: var(--panel); border-bottom: 1px solid var(--line);
+  position: sticky; top: 0;
+}
+.brand { font-weight: 700; color: var(--fg); text-decoration: none; }
+.topbar nav { display: flex; gap: 1rem; align-items: center; }
+.who { color: var(--muted); font-size: .85rem; }
+.topbar a { color: var(--accent); text-decoration: none; }
+main { padding: 1rem; max-width: 70rem; margin: 0 auto; }
+footer { color: var(--muted); font-size: .8rem; text-align: center; padding: 2rem 1rem; }
+h1 { font-size: 1.4rem; } h2 { font-size: 1.1rem; margin-top: 1.5rem; }
+a { color: var(--accent); }
+.mono { font-family: var(--mono); font-size: .85rem; }
+.stats { display: flex; gap: 1rem; margin: .5rem 0 1rem; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: .5rem; padding: .4rem .8rem; }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: .5rem; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { text-align: left; padding: .5rem .7rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { background: var(--panel); color: var(--muted); font-weight: 600; }
+tbody tr:hover { background: #151922; }
+.trunc { max-width: 22rem; overflow: hidden; text-overflow: ellipsis; }
+.class, .status { display: inline-block; padding: .1rem .5rem; border-radius: 1rem; font-size: .78rem; border: 1px solid var(--line); }
+.status-open { color: #ffd479; } .status-resolved, .status-closed { color: var(--muted); }
+.class { color: #c7b3ff; }
+.cardgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .6rem; margin: 1rem 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: .5rem; padding: .6rem .8rem; display: flex; flex-direction: column; gap: .2rem; }
+.label { color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .03em; }
+.empty { color: var(--muted); }
+.login { max-width: 22rem; margin: 4rem auto; text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: .75rem; padding: 2rem; }
+.btn { display: inline-block; margin-top: 1rem; background: var(--accent); color: #fff; padding: .6rem 1.2rem; border-radius: .5rem; text-decoration: none; font-weight: 600; }

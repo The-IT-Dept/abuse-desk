@@ -1,0 +1,22 @@
+{{define "head"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>abuse-desk</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">abuse-desk</a>
+  <nav>
+    {{if .User}}<span class="who">{{.User.Name}}{{if .User.Email}} &lt;{{.User.Email}}&gt;{{end}}</span>
+    <a href="/auth/logout">Sign out</a>{{end}}
+  </nav>
+</header>
+<main>{{end}}
+
+{{define "foot"}}</main>
+<footer>abuse-desk &middot; standards-based abuse report processing</footer>
+</body>
+</html>{{end}}

@@ -1,0 +1,28 @@
+{{template "head" .}}
+<h1>Tickets</h1>
+<div class="stats">
+  <span class="stat"><strong>{{.Open}}</strong> open</span>
+  <span class="stat"><strong>{{.Total}}</strong> total</span>
+</div>
+{{if .Tickets}}
+<div class="tablewrap">
+<table>
+  <thead><tr><th>#</th><th>Class</th><th>Identifier</th><th>Status</th><th>Events</th><th>Last seen</th></tr></thead>
+  <tbody>
+  {{range .Tickets}}
+    <tr>
+      <td><a href="/tickets/{{.ID}}">{{.ID}}</a></td>
+      <td><span class="class class-{{.Class}}">{{.Class}}</span></td>
+      <td class="mono">{{if .IP}}{{.IP}}{{else}}{{.Domain}}{{end}}</td>
+      <td><span class="status status-{{.Status}}">{{.Status}}</span></td>
+      <td>{{.EventCount}}</td>
+      <td class="mono">{{.LastSeen.Format "2006-01-02 15:04"}}</td>
+    </tr>
+  {{end}}
+  </tbody>
+</table>
+</div>
+{{else}}
+<p class="empty">No tickets yet. Ingested abuse reports will appear here.</p>
+{{end}}
+{{template "foot" .}}
