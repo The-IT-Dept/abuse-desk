@@ -32,3 +32,12 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# abuse-desk runtime / local artifacts
+/abuse-desk
+*.db
+*.db-wal
+*.db-shm
+/data/
+.env
+*.pem

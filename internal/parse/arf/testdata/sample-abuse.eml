@@ -1,0 +1,38 @@
+From: fbl@report.example.net
+To: abuse@provider.example
+Subject: Abuse report about 192.0.2.44
+Date: Tue, 01 Dec 2026 10:15:00 +0000
+Message-ID: <arf-sample-1@report.example.net>
+MIME-Version: 1.0
+Content-Type: multipart/report; report-type=feedback-report;
+	boundary="arf-boundary-1"
+
+--arf-boundary-1
+Content-Type: text/plain; charset="us-ascii"
+
+This is an abuse report for an email message received from IP 192.0.2.44
+on Tue, 01 Dec 2026 10:14:58 +0000. See the machine-readable part for
+details.
+
+--arf-boundary-1
+Content-Type: message/feedback-report
+
+Feedback-Type: abuse
+User-Agent: SomeGenerator/1.0
+Version: 1
+Original-Mail-From: <spammer@bad.example>
+Arrival-Date: Tue, 01 Dec 2026 10:14:58 +0000
+Source-IP: 192.0.2.44
+Reported-Domain: bad.example
+Reported-URI: http://bad.example/phish
+
+--arf-boundary-1
+Content-Type: message/rfc822
+
+From: spammer@bad.example
+To: victim@provider.example
+Subject: You have won!
+
+Click http://bad.example/phish to claim your prize.
+
+--arf-boundary-1--
