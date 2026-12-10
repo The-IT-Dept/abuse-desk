@@ -28,10 +28,11 @@ const (
 
 // Client reads a single mailbox over Microsoft Graph.
 type Client struct {
-	mailbox    string
-	cred       *azidentity.ClientCertificateCredential
-	http       *http.Client
-	folderID   string // cached id of the processed folder
+	mailbox  string
+	base     string // Graph base URL (overridable in tests)
+	getToken func(context.Context) (string, error)
+	http     *http.Client
+	folderID string // cached id of the processed folder
 }
 
 // New builds a Graph client for mailbox, authenticating as the given app with
@@ -51,21 +52,20 @@ func New(tenantID, clientID, mailbox, pemPath string) (*Client, error) {
 	}
 	return &Client{
 		mailbox: mailbox,
-		cred:    cred,
-		http:    &http.Client{Timeout: 60 * time.Second},
+		base:    graphBase,
+		getToken: func(ctx context.Context) (string, error) {
+			tk, err := cred.GetToken(ctx, policy.TokenRequestOptions{Scopes: []string{graphScope}})
+			if err != nil {
+				return "", err
+			}
+			return tk.Token, nil
+		},
+		http: &http.Client{Timeout: 60 * time.Second},
 	}, nil
 }
 
-func (c *Client) token(ctx context.Context) (string, error) {
-	tk, err := c.cred.GetToken(ctx, policy.TokenRequestOptions{Scopes: []string{graphScope}})
-	if err != nil {
-		return "", err
-	}
-	return tk.Token, nil
-}
-
 func (c *Client) do(ctx context.Context, method, u string, body io.Reader, ctype string) (*http.Response, error) {
-	tok, err := c.token(ctx)
+	tok, err := c.getToken(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -83,7 +83,7 @@ func (c *Client) do(ctx context.Context, method, u string, body io.Reader, ctype
 // VerifyAccess confirms the credential can read the mailbox, returning the
 // resolved mailbox display name. Useful as a startup/health check.
 func (c *Client) VerifyAccess(ctx context.Context) (string, error) {
-	u := fmt.Sprintf("%s/users/%s?$select=displayName,mail", graphBase, url.PathEscape(c.mailbox))
+	u := fmt.Sprintf("%s/users/%s?$select=displayName,mail", c.base, url.PathEscape(c.mailbox))
 	resp, err := c.do(ctx, http.MethodGet, u, nil, "")
 	if err != nil {
 		return "", err
@@ -123,7 +123,7 @@ func (c *Client) PollOnce(ctx context.Context, proc *pipeline.Processor, max int
 		return 0, err
 	}
 	listURL := fmt.Sprintf("%s/users/%s/mailFolders/inbox/messages?$top=%d&$select=id,subject,internetMessageId,receivedDateTime,from",
-		graphBase, url.PathEscape(c.mailbox), max)
+		c.base, url.PathEscape(c.mailbox), max)
 	resp, err := c.do(ctx, http.MethodGet, listURL, nil, "")
 	if err != nil {
 		return 0, err
@@ -167,7 +167,7 @@ func (c *Client) PollOnce(ctx context.Context, proc *pipeline.Processor, max int
 }
 
 func (c *Client) fetchRaw(ctx context.Context, id string) ([]byte, error) {
-	u := fmt.Sprintf("%s/users/%s/messages/%s/$value", graphBase, url.PathEscape(c.mailbox), url.PathEscape(id))
+	u := fmt.Sprintf("%s/users/%s/messages/%s/$value", c.base, url.PathEscape(c.mailbox), url.PathEscape(id))
 	resp, err := c.do(ctx, http.MethodGet, u, nil, "")
 	if err != nil {
 		return nil, err
@@ -181,7 +181,7 @@ func (c *Client) fetchRaw(ctx context.Context, id string) ([]byte, error) {
 }
 
 func (c *Client) move(ctx context.Context, id, destID string) error {
-	u := fmt.Sprintf("%s/users/%s/messages/%s/move", graphBase, url.PathEscape(c.mailbox), url.PathEscape(id))
+	u := fmt.Sprintf("%s/users/%s/messages/%s/move", c.base, url.PathEscape(c.mailbox), url.PathEscape(id))
 	body, _ := json.Marshal(map[string]string{"destinationId": destID})
 	resp, err := c.do(ctx, http.MethodPost, u, bytes.NewReader(body), "application/json")
 	if err != nil {
@@ -201,7 +201,7 @@ func (c *Client) ensureFolder(ctx context.Context) error {
 		return nil
 	}
 	q := fmt.Sprintf("%s/users/%s/mailFolders?$filter=%s",
-		graphBase, url.PathEscape(c.mailbox), url.QueryEscape(fmt.Sprintf("displayName eq '%s'", processedFolder)))
+		c.base, url.PathEscape(c.mailbox), url.QueryEscape(fmt.Sprintf("displayName eq '%s'", processedFolder)))
 	resp, err := c.do(ctx, http.MethodGet, q, nil, "")
 	if err != nil {
 		return err
@@ -221,7 +221,7 @@ func (c *Client) ensureFolder(ctx context.Context) error {
 	}
 	// Create it.
 	body, _ := json.Marshal(map[string]any{"displayName": processedFolder})
-	cr, err := c.do(ctx, http.MethodPost, fmt.Sprintf("%s/users/%s/mailFolders", graphBase, url.PathEscape(c.mailbox)),
+	cr, err := c.do(ctx, http.MethodPost, fmt.Sprintf("%s/users/%s/mailFolders", c.base, url.PathEscape(c.mailbox)),
 		bytes.NewReader(body), "application/json")
 	if err != nil {
 		return err
